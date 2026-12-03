@@ -1,0 +1,31 @@
+/* TablePage 元件的樣式（CSS Module：class 名稱只在這個元件裡有效）。
+   :global(...) 是全站共用的 class，例如按鈕 .btn。 */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 2px solid var(--ink);
+}
+.filters label { display: flex; flex-direction: column; gap: 0.25rem; font-weight: 700; }
+.filters select, .filters input {
+  min-height: 44px;
+  min-width: 10rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+}
+.filters select, .filters input { width: 11.5rem; min-width: 0; }
+.filters select:disabled { opacity: 0.45; cursor: not-allowed; }
+.filters select:focus-visible, .filters input:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+.count { margin: 0.5rem 0; font-weight: 700; }
+.empty { padding: 1rem 0 2rem; }
+@media (max-width: 720px) {
+  .filters label, .filters select, .filters input { width: 100%; }
+}
+.count { font-family: var(--font-dot); font-weight: 900; }
+.filters { border-top: 2px dotted var(--ink); }

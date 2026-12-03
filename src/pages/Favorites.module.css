@@ -1,0 +1,5 @@
+/* Favorites 元件的樣式（CSS Module：class 名稱只在這個元件裡有效）。
+   :global(...) 是全站共用的 class，例如按鈕 .btn。 */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+/* 收藏頁的卡片改用 framer-motion 做進場／離場，關掉共用的 CSS 進場動畫，避免兩個動畫打架 */
+.grid :global(.card-wrap) { animation: none; }

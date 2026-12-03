@@ -1,0 +1,17 @@
+/* Fold 元件的樣式（CSS Module：class 名稱只在這個元件裡有效）。
+   :global(...) 是全站共用的 class，例如按鈕 .btn。 */
+.toggle { all: unset; display: inline-flex; align-items: center; gap: 0.5rem; cursor: default; }
+.sign { display: none; }
+@media (max-width: 720px) {
+  .fold { border-bottom: 1px dotted var(--line); padding-bottom: 1rem; }
+  .toggle { display: flex; width: 100%; justify-content: space-between; cursor: pointer; }
+  .toggle:focus-visible { outline: 3px solid var(--signal); outline-offset: 3px; }
+  .sign { display: inline-block; font-family: var(--font-dot); font-weight: 900; }
+  .sign::before { content: "+"; }
+  .fold.open .sign::before { content: "−"; }
+  .fold:not(.open) > :not(.head), .fold:not(.open) :global(.timeline-nav) { display: none; }
+  .fold .head h2, .fold h2.head { margin-bottom: 0; }
+  .fold.open .head h2, .fold.open h2.head { margin-bottom: 1rem; }
+  :global(.timeline-head).head h2 { flex: 1; }
+  :global(.home-section).fold, :global(.timeline-section).fold { padding-top: 1.25rem; margin-top: 0; }
+}

@@ -1,0 +1,19 @@
+/* Marquee 元件的樣式（CSS Module：class 名稱只在這個元件裡有效）。
+   :global(...) 是全站共用的 class，例如按鈕 .btn。 */
+.marquee {
+  margin-top: 2rem;
+  overflow: hidden;
+  border-top: 2px dotted var(--ink);
+  border-bottom: 2px dotted var(--ink);
+  font-family: var(--font-dot);
+  font-weight: 900;
+}
+.track { display: flex; width: max-content; padding: 0.75rem 0; animation: marquee 40s linear infinite; }
+.track span { white-space: pre; }
+.marquee:hover .track { animation-play-state: paused; }
+:root[data-motion="off"] .track { animation: none; }
+.marquee.scroll { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; cursor: grab; -webkit-user-select: none; user-select: none; }
+.marquee.scroll::-webkit-scrollbar { display: none; }
+.marquee.scroll .track { animation: none; }
+.marquee.scroll.dragging { cursor: grabbing; }
+@keyframes marquee { to { transform: translateX(-50%); } }

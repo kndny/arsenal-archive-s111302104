@@ -1,0 +1,12 @@
+/* CompareTray 元件的樣式（CSS Module：class 名稱只在這個元件裡有效）。
+   :global(...) 是全站共用的 class，例如按鈕 .btn。 */
+.tray { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 0.75rem; max-width: calc(100vw - 2rem); padding: 0.6rem 0.9rem; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.tray[hidden] { display: none; }
+.title { font-family: var(--font-dot); font-weight: 900; }
+.tray ul { display: flex; gap: 0.4rem; margin: 0; padding: 0; list-style: none; flex-wrap: wrap; }
+.tray li { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.1rem 0.4rem; border: 1px solid var(--ink); }
+.tray :global(.btn) { padding: 0.35rem 0.8rem; }
+.tray :global(.btn).disabled { opacity: 0.5; }
+@media (max-width: 720px) {
+  .tray { flex-wrap: wrap; justify-content: center; }
+}
