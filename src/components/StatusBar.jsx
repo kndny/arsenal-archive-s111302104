@@ -34,7 +34,7 @@ export default function StatusBar() {
   if (!key) return null;
   return (
     <div className="file-status" id="status-bar">
-      <span>ARSENAL ARCHIVE ▸ <b>{sect[key]}</b></span>
+      <span><span className="sb-root">ARSENAL ARCHIVE ▸ </span><b>{sect[key]}</b></span>
       <span>{right[key]}</span>
     </div>
   );

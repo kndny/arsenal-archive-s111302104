@@ -1414,3 +1414,97 @@ td:first-child { padding-left: 0.75rem; }
 
 /* ===== React 讀取資料中 ===== */
 .app-loading { padding: 4rem 0; text-align: center; font-family: var(--font-dot); font-weight: 900; }
+
+/* ===== 精簡頁首（期末 demo 後依老師建議調整）=====
+   標題、說明、返回連結排成一列，上下留白縮小，讓內容在第一個畫面就出現。
+   字級沿用三種字級，不新增 */
+.file-status { margin-bottom: 0; }
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  padding: 1.25rem 0 1.5rem;
+}
+.page-title h1 { margin: 0; line-height: 1.2; }
+.page-title p { max-width: 40em; }
+.page-title .back-link { margin: 0 0 0 auto; min-height: 0; }
+.page-title .empty-state, .page-title .btn { align-self: center; }
+/* 單一槍種：圖示、代號、名稱一列，說明與數量接在旁邊 */
+.type-hero h1 .icon { width: 3.5rem; }
+.type-hero .type-count { margin: 0; }
+/* 遊戲頁：標題縮成一條細列，讓遊戲畫面一進來就完整出現 */
+.game-title { padding: 0.75rem 0; gap: 0.25rem 1rem; }
+.game-title h1 { font-size: var(--fs-sub); }
+@media (min-width: 721px) {
+  .range-controls { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; margin-bottom: 0.75rem; }
+  .range-controls .range-weapon { flex-direction: row; min-width: 0; padding: 0.3rem 0.6rem; gap: 0.4rem; }
+  .range-controls .range-weapon .icon { width: 2.25rem; }
+  .range-field { max-height: calc(100vh - 230px); min-height: 420px; }
+}
+
+/* ===== 並排比較：照片卡＋雷達圖 ===== */
+.cmp-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.5rem 2.5rem; align-items: start; margin: 0 0 2rem; }
+.cmp-top .radar { margin: 0; max-width: none; }
+.cmp-heads { display: flex; flex-direction: column; gap: 0.75rem; margin: 0; padding: 0; list-style: none; }
+.cmp-head { position: relative; display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 1rem; align-items: center; padding: 0.75rem; border: 2px solid var(--ink); background: var(--tint); }
+.cmp-pic { display: block; }
+.cmp-pic img, .cmp-pic .art { display: block; width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #E4E8E5; }
+.cmp-name { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-family: var(--font-title); font-size: var(--fs-sub); font-weight: 700; }
+.cmp-meta { margin: 0.25rem 0 0; }
+.cmp-remove { position: absolute; top: 0.4rem; right: 0.4rem; }
+.cmp-head .sw, .compare-table .sw { flex: none; display: inline-block; width: 2.2rem; height: 0.9rem; border: 3px solid var(--ink); }
+.cmp-head .sw.s0, .compare-table .sw.s0 { background: var(--signal); }
+.cmp-head .sw.s1, .compare-table .sw.s1 { border-style: dashed; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.cmp-head .sw.s2, .compare-table .sw.s2 { border-style: dotted; background: transparent; }
+.radar-legend .leg-pic { width: 3rem; aspect-ratio: 3 / 2; object-fit: contain; background: #E4E8E5; }
+.compare-table thead th { vertical-align: bottom; }
+.compare-table .th-pic { display: block; width: 7rem; aspect-ratio: 3 / 2; margin: 0 0 0.4rem; object-fit: contain; background: #E4E8E5; }
+.compare-table thead .sw { margin-right: 0.5rem; vertical-align: middle; }
+@media (max-width: 720px) {
+  .cmp-top { grid-template-columns: minmax(0, 1fr); }
+  .cmp-heads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .cmp-head { grid-template-columns: minmax(0, 1fr); gap: 0.4rem; padding: 0.4rem; }
+  .cmp-name { font-size: var(--fs-body); gap: 0.4rem; }
+  .cmp-name .sw { width: 1.4rem; }
+  .cmp-meta { display: none; }
+  .cmp-remove { top: 0.2rem; right: 0.2rem; }
+  .compare-table .th-pic { width: 5rem; }
+}
+/* 單一槍種的標題區：上排「標題｜返回」，下排「說明｜數量」，左右兩邊各自對齊 */
+.page-title.type-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title back" "desc count"; align-items: center; gap: 0.5rem 2rem; }
+.type-hero h1 { grid-area: title; }
+.type-hero > p:not(.type-count) { grid-area: desc; max-width: 40em; }
+.type-hero .type-count { grid-area: count; text-align: right; }
+.type-hero .back-link { grid-area: back; margin: 0; }
+@media (max-width: 720px) {
+  .page-title.type-hero { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "title title" "desc desc" "count back"; gap: 0.5rem 1rem; }
+  .type-hero .type-count { text-align: left; }
+  .type-hero .back-link { justify-self: end; }
+}
+
+/* ===== 第二輪調整：手機與口徑頁 ===== */
+/* 手機底部有分頁列，頁面底部留出它的高度，內容才不會被蓋住 */
+@media (max-width: 720px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  /* 狀態列縮成一行：只留目前位置與數量 */
+  .file-status { flex-wrap: nowrap; align-items: center; }
+  .file-status > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-status > span:last-child { flex: none; white-space: nowrap; }
+  .file-status .sb-root { display: none; }
+}
+/* 口徑頁的圓點子彈：電腦也改用「子彈 A／子彈 B」兩個下拉選單，取代三排按鈕 */
+.bullet-lab .lab-chips { display: none; }
+.lab-pick { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0.25rem 0 1rem; }
+.lab-pick-item { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
+.lab-pick-item select { min-height: 44px; min-width: 14rem; padding: 0.4rem 0.6rem; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; }
+@media (max-width: 640px) {
+  .lab-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .lab-pick-item { display: grid; gap: 0.25rem; }
+  .lab-pick-item select { width: 100%; min-width: 0; }
+}
+/* 頁首對齊：標題一列（返回連結靠右），說明文字放在標題正下方、左邊與標題切齊 */
+.page-title { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 2rem; }
+.page-title > h1 { grid-column: 1; grid-row: 1; }
+.page-title > p, .page-title > .btn { grid-column: 1; justify-self: start; }
+.page-title > .back-link { grid-column: 2; grid-row: 1; }

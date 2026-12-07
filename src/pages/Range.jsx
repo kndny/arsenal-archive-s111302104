@@ -17,7 +17,8 @@ export default function Range({ mode }) {
   }, [defense, gunId]);
   return (
     <Page name={defense ? "defense" : "range"}>
-      <div className="page-title">
+      {/* 遊戲頁的標題縮成一條細列，遊戲畫面一進來就能完整看到 */}
+      <div className="page-title game-title">
         <h1>{defense ? "防線" : "試射場"}</h1>
         {defense && <p>在實戰中體驗槍械性能與配件的影響吧。</p>}
         <p className="touch-note">偵測到您使用觸控螢幕。遊戲可以正常遊玩，搭配鍵盤與滑鼠體驗更佳。</p>

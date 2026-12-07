@@ -11,7 +11,10 @@ export default function Calibers() {
   useEffect(() => { engine().renderCalibers(calId); }, [calId]);
   return (
     <Page name="calibers">
-      <div className="page-title"><h1>口徑對照</h1></div>
+      <div className="page-title">
+        <h1>口徑對照</h1>
+        <p>數字大不代表更強：5.56mm 的彈頭比 9mm 細，槍口動能卻是 9mm 的三倍以上。彈殼裝的火藥多少，影響更大。</p>
+      </div>
       <div id="caliber-body" />
     </Page>
   );

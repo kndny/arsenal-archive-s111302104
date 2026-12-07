@@ -81,7 +81,26 @@ export default function TablePage() {
         <button className="btn" type="button" onClick={() => setF(EMPTY)}>清除篩選</button>
       </div>
       <p className={styles.count} aria-live="polite">共 {list.length} 把</p>
-      <div className="table-wrap">
+      {/* 手機：一把槍一張小卡，不用左右滑表格 */}
+      <ul className={styles.cards}>
+        {list.map((g) => (
+          <li key={g.id} className={styles.card}>
+            <Link className={styles.name} to={"/gun/" + g.id}>{g.name}</Link>
+            <label className={styles.check}>
+              <input
+                className="cmp-check"
+                type="checkbox"
+                checked={cmp.includes(g.id)}
+                onChange={() => dispatch(toggleCompareChecked(g.id))}
+              />
+              比較
+            </label>
+            <p className={styles.meta}>{typeName(g.type)}・{g.country}・{g.year} 年</p>
+            <p className={styles.meta}>{g.caliber}・{g.action}</p>
+          </li>
+        ))}
+      </ul>
+      <div className={"table-wrap " + styles.tableBox}>
         <table>
           <thead>
             <tr><th>比較</th><th>名稱</th><th>槍種</th><th>國家</th><th>年份</th><th>口徑</th><th>作動方式</th></tr>

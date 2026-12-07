@@ -28,3 +28,10 @@ export function starRects(on) {
   });
   return rects;
 }
+
+// 把「# 是亮格」的文字圖轉成方塊清單
+export function rowsToRects(rows) {
+  const rects = [];
+  rows.forEach((row, y) => { for (let x = 0; x < row.length; x++) if (row[x] === "#") rects.push([x, y, 1, 1]); });
+  return rects;
+}

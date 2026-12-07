@@ -1036,8 +1036,7 @@ function renderCalibers(focusId) {
   box.replaceChildren();
   const maxOal = Math.max.apply(null, calibers.map(function (c) { return c.oal; }));
 
-  const tip = el("p", "cal-tip", "數字大不代表更強：5.56mm 的彈頭比 9mm 細，槍口動能卻是 9mm 的三倍以上。彈殼裝的火藥多少，影響更大。");
-  box.appendChild(tip);
+  // 提示文字移到頁面標題旁（React 的 Calibers 頁），讓子彈早一點出現在畫面上
   box.appendChild(bulletLab());
 
   // 每種子彈有哪些槍在用（槍種篩選與連結都靠這個）
@@ -1163,10 +1162,13 @@ function buildRadar(data) {
   const wrap = el("div", "radar");
   wrap.appendChild(el("h2", "", "能力雷達"));
   wrap.appendChild(svg);
+  // 圖例：線條樣式＋槍的小照片＋名稱
   const legend = el("ul", "radar-legend");
   data.forEach(function (d, si) {
     const li = el("li");
     li.appendChild(el("i", "sw s" + (si % 3)));
+    const pic = photo(d.g); pic.classList.add("leg-pic"); pic.alt = "";
+    li.appendChild(pic);
     li.appendChild(document.createTextNode(d.g.name));
     legend.appendChild(li);
   });
@@ -1188,19 +1190,43 @@ function renderCompare() {
     return;
   }
   const data = list.map(function (g) { return { g: g, w: gunStats[g.id] ? weaponFor(g.id) : null }; });
+  // 上方：三把槍的照片卡（附上各自在雷達圖的線條樣式），旁邊是雷達圖，一眼就知道誰是誰
+  const top = el("div", "cmp-top");
+  const heads = el("ol", "cmp-heads");
+  heads.setAttribute("aria-label", "比較中的槍");
+  data.forEach(function (d, si) {
+    const li = el("li", "cmp-head");
+    const pic = el("a", "cmp-pic"); pic.href = "#/gun/" + d.g.id; pic.setAttribute("aria-label", d.g.name + " 的檔案");
+    pic.appendChild(photo(d.g));
+    li.appendChild(pic);
+    const info = el("div", "cmp-info");
+    const nm = el("p", "cmp-name");
+    nm.appendChild(el("i", "sw s" + (si % 3)));
+    const a = el("a", "", d.g.name); a.href = "#/gun/" + d.g.id;
+    nm.appendChild(a);
+    info.appendChild(nm);
+    info.appendChild(el("p", "cmp-meta", typeName(d.g.type) + "・" + d.g.country + "・" + d.g.year + " 年"));
+    const x = el("button", "chip-x cmp-remove", "×"); x.type = "button"; x.setAttribute("aria-label", "移除 " + d.g.name);
+    x.addEventListener("click", function () { cmpToggle(d.g.id); });
+    li.appendChild(x);
+    li.appendChild(info);
+    heads.appendChild(li);
+  });
+  top.appendChild(heads);
   const radar = buildRadar(data);
-  if (radar) box.appendChild(radar);
+  if (radar) top.appendChild(radar);
+  box.appendChild(top);
   const wrap = el("div", "table-wrap");
   const t = el("table", "compare-table");
   const head = el("tr");
   head.appendChild(el("th", "", ""));
   data.forEach(function (d) {
     const th = el("th");
+    const pic = photo(d.g); pic.classList.add("th-pic"); pic.alt = "";
+    th.appendChild(pic);
+    th.appendChild(el("i", "sw s" + (data.indexOf(d) % 3)));
     const a = el("a", "", d.g.name); a.href = "#/gun/" + d.g.id;
     th.appendChild(a);
-    const x = el("button", "chip-x", "×"); x.type = "button"; x.setAttribute("aria-label", "移除 " + d.g.name);
-    x.addEventListener("click", function () { cmpToggle(d.g.id); });
-    th.appendChild(x);
     head.appendChild(th);
   });
   const thead = el("thead"); thead.appendChild(head); t.appendChild(thead);

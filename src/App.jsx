@@ -9,6 +9,7 @@ import StatusBar from "./components/StatusBar.jsx";
 import CompareTray from "./components/CompareTray.jsx";
 import Toast from "./components/Toast.jsx";
 import Footer from "./components/Footer.jsx";
+import BottomNav from "./components/BottomNav.jsx";
 import Home from "./pages/Home.jsx";
 import Catalog from "./pages/Catalog.jsx";
 import TypePage from "./pages/TypePage.jsx";
@@ -105,6 +106,7 @@ export default function App() {
         )}
       </main>
       {ready && <CompareTray />}
+      {ready && <BottomNav />}
       <Toast />
       <Footer />
     </MotionConfig>

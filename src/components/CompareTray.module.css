@@ -8,5 +8,16 @@
 .tray :global(.btn) { padding: 0.35rem 0.8rem; }
 .tray :global(.btn).disabled { opacity: 0.5; }
 @media (max-width: 720px) {
-  .tray { flex-wrap: wrap; justify-content: center; }
+  /* 手機：比較匣貼齊畫面底部、左右撐滿（原本會縮成畫面中間的一個窄方塊，擋住內容） */
+  .tray { left: 0.5rem; right: 0.5rem; bottom: calc(4.5rem + env(safe-area-inset-bottom)); transform: none; max-width: none; flex-wrap: wrap; justify-content: flex-start; gap: 0.4rem 0.5rem; padding: 0.5rem 0.6rem; }
+  .tray ul { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; }
+  .tray li { flex: none; }
+  .tray :global(.btn) { flex: 1; min-height: 40px; }
+}
+/* 手機：比較匣縮成一行：選了哪些（可左右滑）＋開始比較＋清空 */
+@media (max-width: 720px) {
+  .tray { flex-wrap: nowrap; gap: 0.4rem; padding: 0.4rem 0.5rem; }
+  .title { display: none; }
+  .tray ul { flex: 1 1 auto; min-width: 0; }
+  .tray :global(.btn) { flex: none; min-height: 40px; padding: 0.3rem 0.6rem; }
 }

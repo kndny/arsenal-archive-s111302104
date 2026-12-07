@@ -116,3 +116,7 @@
   .toggle:active { transform: translate(1px, 1px); }
 }
 @keyframes blink { 50% { opacity: 0.15; } }
+/* 手機：上方的導覽改由畫面底部的分頁列（BottomNav）負責，這裡藏起來省空間 */
+@media (max-width: 720px) {
+  .header nav { display: none; }
+}

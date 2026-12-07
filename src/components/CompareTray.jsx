@@ -13,7 +13,8 @@ export default function CompareTray() {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const list = ids.map((id) => guns.find((g) => g.id === id)).filter(Boolean);
-  const hidden = list.length === 0 || pathname.startsWith("/compare");
+  // 比較頁本身、試射場與防線（會擋住遊戲畫面）不顯示
+  const hidden = list.length === 0 || /^\/(compare|range|defense)/.test(pathname);
 
   // 比較匣出現時，頁面底部多留一點空間，才不會蓋住內容
   useEffect(() => {

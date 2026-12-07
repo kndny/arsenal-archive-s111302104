@@ -2,3 +2,6 @@
    :global(...) 是全站共用的 class，例如按鈕 .btn。 */
 .toast { position: fixed; left: 50%; bottom: 5rem; transform: translateX(-50%) translateY(10px); z-index: 70; padding: 0.5rem 1rem; background: var(--ink); color: var(--paper); opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; }
 .toast.on { opacity: 1; transform: translateX(-50%); }
+@media (max-width: 720px) {
+  .toast { bottom: calc(9rem + env(safe-area-inset-bottom)); }
+}

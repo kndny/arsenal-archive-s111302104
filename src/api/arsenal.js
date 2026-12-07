@@ -3,7 +3,7 @@ import { store } from "../store/index.js";
 import { createBridge, syncEngine } from "../store/bridge.js";
 
 // 版本號：更新 public 裡的資料或引擎檔時改一下，瀏覽器才會重新下載（打包後的 JS 本身有雜湊檔名，不用管）
-export const VERSION = "20261203a";
+export const VERSION = "20261204b";
 const BASE = import.meta.env.BASE_URL;
 
 async function getJSON(name) {
