@@ -6,47 +6,37 @@
 > 課程：前端工程設計與開發（國立臺北教育大學）
 > 作者：吳吉恩
 
-網址：https://kndny.github.io/arsenal-archive-s111302104/
+網址：https://kndny.github.io/arsenal-archive-s111302104/#/
 
 ---
 
 ## 網站內容
 
-| 網址 | 頁面 | 可以做什麼 |
-|---|---|---|
-| `#/` | 首頁 | 由圓點組成、會變形的槍（點一下換一把）、世界地圖、槍械簡史、術語說明、資料統計 |
-| `#/catalog` | 槍種圖鑑 | 六種槍種：手槍、衝鋒槍、突擊步槍、步槍、機槍、霰彈槍 |
-| `#/type/:typeId` | 單一槍種 | 該槍種的全部槍枝卡片 |
-| `#/gun/:gunId` | 槍枝檔案 | 規格、生活比喻、歷史、使用紀錄、小知識、相關槍枝 |
-| `#/table` | 篩選比較表 | 依槍種、地區、國家、年代、名稱篩選，勾選後可以並排比較 |
-| `#/compare` | 並排比較 | 能力雷達圖與規格對照表（最多 3 把） |
-| `#/calibers` | 口徑對照 | 圓點子彈並排比大小，旁邊放一枚同比例的 10 元硬幣當對照 |
-| `#/showcase` | 3D 展示 | 拖曳旋轉、查看零件、裝上配件、分解、播放射擊循環動畫 |
-| `#/games` | 遊戲 | **試射場**（`#/range`）：第一人稱試射；**防線**（`#/defense`）：每一波挑選配件強化槍枝 |
-| `#/favorites` | 我的檔案夾 | 收藏的槍 |
-
-## 使用的技術（對照期末要求）
-
-| 要求 | 本專案的做法 |
+| 頁面 | 可以做什麼 |
 |---|---|
-| Vite 專案 | `npm run dev` 開發、`npm run build` 打包（設定在 `vite.config.js`） |
-| 檔案結構與 CSS Module | `src/components`、`src/pages` 每個元件旁邊放自己的 `*.module.css`；全站共用的設計規範放在 `src/styles/global.css` |
-| 動態網站 | 記錄使用者的操作（收藏、比較清單、深淺色、動態、音效、遊戲最高分），並從伺服器讀取資料（`public/data/*.json`） |
-| RWD | 電腦、平板、手機三種版面；手機首頁區塊可折疊、遊戲有觸控按鈕 |
-| React Router | `HashRouter`，12 個網址（見上表），設定在 `src/App.jsx` |
-| 動畫 | 換頁淡入、卡片依序浮現、首頁圓點變形、framer-motion 捲動浮現 |
-| useState | 篩選比較表的條件、搜尋框、首頁折疊區塊 |
-| Redux | `src/store`：收藏、比較、使用者設定、提示訊息四個 slice（Redux Toolkit） |
-| react-query | `src/api/arsenal.js`：用 `useQuery` 讀取槍枝資料，處理讀取中、失敗重試、快取 |
-| Git | 以 GitHub 管理版本，推送後由 GitHub Actions 自動打包、發布 |
-| 加分：Framer Motion 版面動畫 | 收藏頁取消收藏時，卡片淡出、其他卡片用 `layout` 動畫滑動補位 |
-| 加分：PWA 離線功能 | `public/manifest.webmanifest` 與 `public/sw.js`：可加到手機主畫面，看過的頁面離線也能開 |
+| 首頁 | 由圓點組成、會變形的槍（點一下換一把）、世界地圖、槍械簡史、術語說明、資料統計 |
+| 槍種圖鑑 | 六種槍種：手槍、衝鋒槍、突擊步槍、步槍、機槍、霰彈槍。每把槍都有詳細檔案頁 |
+| 篩選比較表 | 依槍種、地區、國家、年代、名稱篩選，勾選後可以並排比較 |
+| 口徑對照 | 圓點子彈並排比大小，旁邊放一枚同比例的 10 元硬幣當對照 |
+| 3D 展示 | 六種槍的示意 3D 模型：拖曳旋轉、查看零件、裝上配件、分解、播放射擊循環動畫 |
+| 遊戲 | **試射場**：第一人稱試射，體驗後座力與彈著點<br>**防線**：守住防線的塔防遊戲，每一波可以挑選配件強化槍枝 |
+| 收藏 | 把喜歡的槍收進「我的檔案夾」 |
 
 ### 互動特色
 - 圖鑑卡片的圓點會被游標推開，點一下會整片炸開
 - 文字裡的槍械術語滑過去就會顯示解釋
 - 全站搜尋（按 `/` 開始輸入）
 - 深色模式、音效開關、動態效果開關
+
+## 使用的技術
+
+- **HTML、CSS、JavaScript**，沒有使用任何框架
+- **Firebase**（加分項目）：Google 帳號登入（Authentication）、依槍種分類的線上排行榜、每把槍的討論區（Cloud Firestore，即時更新）
+- **Canvas**：首頁圓點變形、圓點子彈、3D 模型（自己寫的點雲 3D 繪製）、遊戲畫面
+- **Hash 路由**（`#/catalog`、`#/gun/ak47`…）：整個網站是一個頁面，切換頁面不用重新載入
+- **localStorage / sessionStorage**：記住收藏、比較清單、深色模式、音效與動態設定
+- **Google Fonts**：Noto Serif TC、Noto Sans TC、Doto
+- **RWD**：三種版型，斷點 720px（手機／平板）與 900px（平板／電腦）；手機版有底部分頁列
 
 ## 設計規範
 
@@ -57,42 +47,41 @@
 | 字級（3 種） | 標題 3rem、副標 1.25rem、內文 1rem |
 | 風格 | 「檔案終端機」：每把槍是一份檔案，搭配圓點（dot matrix）元素 |
 
+## 無障礙與裝置
+
+- 支援電腦與手機，手機上以點擊操作取代滑鼠滑過的效果
+- 依照系統的「減少動態」設定自動關閉動畫，也可以用右上角的「動態」按鈕手動開關
+- 深色模式預設跟隨系統設定
+- 可以用鍵盤操作導覽與選單，圖片都有替代文字
+
 ## 檔案結構
 
 ```
 arsenal-archive/
-├─ index.html                 Vite 的入口頁面
-├─ package.json               套件清單與指令
-├─ vite.config.js             Vite 設定
-├─ .github/workflows/deploy.yml   推送後自動打包並發布到 GitHub Pages
-├─ src/
-│  ├─ main.jsx                啟動 React：Redux、react-query、Router
-│  ├─ App.jsx                 版面與所有網址（路由）
-│  ├─ api/arsenal.js          讀取資料（react-query）、載入繪圖引擎
-│  ├─ store/                  Redux：favorites、compare、settings、ui
-│  ├─ components/             Header、StatusBar、TileList、GunCard、Fold、Marquee、CompareTray、Toast…（各自的 .module.css）
-│  ├─ pages/                  每一頁一個元件：Home、Catalog、TypePage、GunDetail、TablePage…
-│  ├─ utils/                  小工具（像素圖資料、自訂 hooks、PWA）
-│  └─ styles/global.css       全站共用的設計規範
-└─ public/                    原封不動複製到網站上的檔案
-   ├─ data/                   槍枝、槍種、口徑、補充資料、圓點圖（JSON）
-   ├─ engine/                 繪圖引擎：地圖、時間軸、詳細頁、3D 展示、試射場、防線（canvas／SVG）
-   ├─ images/                 槍枝照片、圓點圖、網站圖示
-   ├─ manifest.webmanifest    PWA 設定
-   └─ sw.js                   Service Worker（離線功能）
+├─ index.html          網站唯一的 HTML 頁面
+├─ css/template.css    所有樣式
+├─ js/
+│  ├─ main.js          槍枝資料、頁面切換、圖鑑、比較表、試射場
+│  ├─ cloud.js         Firebase：登入、線上排行榜、討論區
+│  ├─ firebase-config.js  Firebase 專案設定
+│  ├─ showcase.js      3D 展示（模型、配件、射擊循環）
+│  ├─ defense.js       防線遊戲
+│  ├─ calibers.js      口徑資料
+│  ├─ gunextra.js      槍枝的補充資料
+│  ├─ dotdata.js       圓點圖的資料
+│  ├─ fx.js            首頁圓點變形
+│  └─ feel.js          卡片特效、音效、動態開關
+└─ images/
+   ├─ photos/          槍枝照片（已去背）
+   ├─ dots/            圓點版本的槍枝圖
+   ├─ cover.png        作品封面圖
+   └─ favicon…         網站小圖示
 ```
-
-React 負責頁面、網址與狀態；canvas 與大型 SVG 的畫面（地圖、3D 展示、遊戲）沿用自己寫的繪圖引擎，
-React 把容器交給引擎去畫，引擎透過 `ArsenalBridge` 讀寫同一個 Redux store。
 
 ## 怎麼開啟
 
 - **線上：** 打開上方的網站連結
-- **本機開發：** 安裝 [Node.js](https://nodejs.org/)（22 版以上）後，在資料夾裡執行
-  ```
-  npm install
-  npm run dev
-  ```
+- **本機：** 下載整個資料夾後，直接雙擊 `index.html` 即可，不需要安裝任何東西
 
 ## 聲明
 
