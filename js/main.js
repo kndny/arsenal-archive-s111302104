@@ -1304,7 +1304,18 @@ function favToggle(id) {
   writeList("arsenal-favs", favs);
   refreshMarks();
   if (location.hash.indexOf("#/favorites") === 0) renderFavorites();
+  if (window.Cloud) Cloud.saveFavs(favs);     // 有登入 Google 帳號時，同步存到雲端
 }
+// 雲端傳回來的收藏清單（換裝置登入、或在別台裝置改了收藏）
+window.applyCloudFavs = function (list) {
+  const valid = list.filter(function (id) { return findGun(id); });
+  if (JSON.stringify(valid) === JSON.stringify(favs)) return;
+  favs = valid;
+  writeList("arsenal-favs", favs);
+  refreshMarks();
+  if (location.hash.indexOf("#/favorites") === 0) renderFavorites();
+};
+window.getFavs = function () { return favs.slice(); };
 function cmpToggle(id) {
   if (cmpHas(id)) cmp = cmp.filter(function (x) { return x !== id; });
   else if (cmp.length >= CMP_MAX) { toast("最多同時比較 " + CMP_MAX + " 把，先移除一把"); refreshMarks(); return; }
@@ -1680,6 +1691,9 @@ function renderCalibers(focusId) {
 
 // 我的檔案夾
 function renderFavorites() {
+  updateStatusBar("favorites", ["favorites"]);
+  const cloudBox = document.getElementById("fav-cloud");
+  if (cloudBox && !cloudBox.firstChild && window.Cloud) cloudBox.appendChild(Cloud.accountBar("登入 Google 帳號，收藏就會存到雲端，換手機或電腦也看得到。"));
   const box = document.getElementById("fav-list");
   box.replaceChildren();
   if (!favs.length) {
@@ -3532,7 +3546,7 @@ function renderRange(mode, startGun) {
   box.appendChild(field);
   // 手機和電腦的操作說明不同；手機直拿時畫面較小，建議橫放或全螢幕
   box.appendChild(el("p", "range-hint", coarse
-    ? "左下的搖桿移動準心，右下按「開火」射擊。開槍會有後座力，準心會往上跳，要拉回來。手機橫放或按「全螢幕」玩起來會更順手。"
+    ? "左下的搖桿移動準心，右下按「開火」射擊。手機橫放或按「全螢幕」玩起來會更順手。"
     : (DEF ? "滾輪切換槍種，Shift＋滾輪切換槍款。" : "開槍時會模擬後座力，視角會往上跳，要用滑鼠壓回來。中間的虛線圓是子彈會落的範圍。右鍵開鏡：視野變窄、散布變小。滾輪切換槍種，Shift＋滾輪切換槍款。")));
 
   // ===== 資料面板 =====
@@ -4539,8 +4553,6 @@ function foldGunDetail(box) {
   });
   const side = box.querySelector(".gun-side");
   if (side) side.classList.add("has-folds");
-  const talk = box.querySelector(".gun-talk");
-  if (talk) makeFold(talk, talk.querySelector(":scope > h2"), false);
   // 相關槍枝（上一把、下一把的按鈕留在外面，不收起）
   const more = box.querySelector(".gun-more");
   const relH2 = more && more.querySelector(":scope > h2");

@@ -1920,23 +1920,45 @@ td:first-child { padding-left: 0.75rem; }
 .cloud-result .cloud-account { margin-top: 0.4rem; justify-content: center; }
 .cloud-result .cloud-account .cloud-note { text-align: center; }
 
-.gun-talk { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 2px dotted var(--ink); }
-.gun-talk h2 { margin: 0 0 0.75rem; font-size: var(--fs-sub); }
-.talk-list { margin: 0; padding: 0; list-style: none; max-width: 760px; }
-.talk-list > li:not(.cloud-empty) { padding: 0.6rem 0; border-bottom: 1px dashed var(--ink); }
-.talk-list p { margin: 0.25rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; }
-.talk-head { display: flex; align-items: center; gap: 0.75rem; }
-.talk-time { font-family: var(--font-dot); font-weight: 900; opacity: 0.7; }
-.talk-head .chip-x { margin-left: auto; }
-.talk-form { max-width: 760px; margin-top: 1rem; display: grid; gap: 0.5rem; }
-.talk-form textarea { width: 100%; box-sizing: border-box; padding: 0.6rem; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; resize: vertical; }
+/* 討論區：藍底黃字的獨立區塊，英文與數字用點陣字（中文自動改用內文字型） */
+.gun-talk { margin-top: 2.5rem; padding: 1.5rem; background: #17303F; color: #EDF0EE;
+  font-family: "Doto", "Noto Sans TC", "Microsoft JhengHei", sans-serif; font-weight: 900;
+  background-image: radial-gradient(var(--dot-light) 1px, transparent 1.2px); background-size: 14px 14px; }
+.talk-title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-bottom: 0.75rem; border-bottom: 2px dotted #D9C45A; }
+.gun-talk h2 { margin: 0; font-size: var(--fs-sub); color: #D9C45A; font-family: inherit; }
+.talk-tally { color: #D9C45A; letter-spacing: 0.06em; }
+.talk-body { max-width: 760px; }
+/* 電腦版：左邊留言列表、右邊留言表單 */
+@media (min-width: 901px) {
+  .talk-body { max-width: none; display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 2.5rem; align-items: start; }
+  .talk-body > .talk-list { grid-column: 1; grid-row: 1 / span 3; }
+  .talk-body > .talk-form, .talk-body > .cloud-account { grid-column: 2; }
+}
+.talk-list { margin: 0; padding: 0; list-style: none; }
+.talk-list > li:not(.cloud-empty) { padding: 0.75rem 0; border-bottom: 1px dashed rgba(237, 240, 238, 0.3); }
+.talk-list > li.cloud-empty { padding: 0.75rem 0; }
+.talk-list p { margin: 0.3rem 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-weight: 400; line-height: 1.7; }
+.talk-head { display: flex; align-items: baseline; gap: 0.75rem; }
+.talk-head b { color: #D9C45A; }
+.talk-time { color: rgba(237, 240, 238, 0.6); letter-spacing: 0.04em; }
+.talk-head .chip-x { margin-left: auto; color: #EDF0EE; }
+.talk-head .chip-x:hover { background: #D9C45A; color: #17303F; }
+.talk-form { margin-top: 1rem; display: grid; gap: 0.5rem; }
+.talk-form textarea, .gun-talk .cloud-nick input { width: 100%; box-sizing: border-box; padding: 0.6rem; border: 2px solid #D9C45A; background: rgba(237, 240, 238, 0.06); color: #EDF0EE; font: inherit; font-weight: 400; resize: vertical; }
+.gun-talk .cloud-nick input { width: 10em; padding: 0.3rem 0.5rem; }
+.talk-form textarea::placeholder { color: rgba(237, 240, 238, 0.5); }
+.talk-form textarea:focus, .gun-talk .cloud-nick input:focus { outline: 2px solid #EDF0EE; outline-offset: 2px; }
 .talk-row { display: flex; justify-content: space-between; align-items: center; }
-.talk-count { font-family: var(--font-dot); font-weight: 900; }
+.talk-count { color: #D9C45A; }
+.gun-talk .btn-primary { background: #D9C45A; color: #17303F; border-color: #D9C45A; }
+.gun-talk .btn-primary:hover { background: #EDF0EE; color: #17303F; border-color: #EDF0EE; }
+.gun-talk .map-chip { background: transparent; color: #EDF0EE; border-color: #EDF0EE; }
+.gun-talk .map-chip:hover { background: #EDF0EE; color: #17303F; }
+.gun-talk .cloud-note { color: rgba(237, 240, 238, 0.8); font-weight: 400; }
 [data-theme="dark"] .cloud-nick input, [data-theme="dark"] .talk-form textarea { border-color: var(--ink); }
 
 @media (max-width: 720px) {
   .cloud-list li { grid-template-columns: 2rem minmax(0, 1fr) auto; }
   .cloud-list li .cloud-gun { display: none; }
-  .gun-talk { margin-top: 0; padding-top: 0; border-top: 0; }
-  .gun-talk h2 { margin: 0; }
+  .gun-talk { margin: 1.5rem -1rem 0; padding: 1.25rem 1rem; }
 }

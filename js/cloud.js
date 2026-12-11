@@ -46,6 +46,7 @@
           let first = true;
           auth.onAuthStateChanged(function (u) {
             user = u;
+            syncFavs();
             if (first) { first = false; ok(); }
             notify();
           });
@@ -61,6 +62,46 @@
     }
   }
   function watch(node, paint) { watchers.push({ node: node, paint: paint }); paint(); }
+
+  // ----- 雲端收藏：users/{使用者 id} 裡存一份收藏清單 -----
+  let stopFavs = null;
+  function syncFavs() {
+    if (stopFavs) { stopFavs(); stopFavs = null; }
+    try { if (user) localStorage.setItem("arsenal-cloud-on", "1"); else localStorage.removeItem("arsenal-cloud-on"); } catch (e) {}
+    if (!user || !window.getFavs) return;
+    const ref = db.collection("users").doc(user.uid);
+    const flag = "arsenal-favs-synced-" + user.uid;
+    let synced = false;
+    try { synced = localStorage.getItem(flag) === "1"; } catch (e) {}
+    stopFavs = ref.onSnapshot(function (d) {
+      if (d.metadata && d.metadata.hasPendingWrites) return;
+      const cloud = (d.exists && d.data().favs) || [];
+      if (!synced) {
+        // 這台裝置第一次登入：把這台的收藏和雲端的合併
+        const local = window.getFavs();
+        const merged = local.concat(cloud.filter(function (id) { return local.indexOf(id) < 0; }));
+        synced = true;
+        try { localStorage.setItem(flag, "1"); } catch (e) {}
+        window.applyCloudFavs(merged);
+        if (merged.length !== cloud.length) saveFavs(merged);
+        if (cloud.length) toast("已同步雲端收藏");
+      } else {
+        // 之後以雲端為準（在別台裝置改了，這裡也會跟著變）
+        window.applyCloudFavs(cloud);
+      }
+    }, function () {});
+  }
+  function saveFavs(list) {
+    if (!user || !db) return;
+    db.collection("users").doc(user.uid).set({ favs: list.slice(0, 100), at: firebase.firestore.FieldValue.serverTimestamp() }, { merge: true })
+      .catch(function () { toast("收藏同步失敗，已先存在這台裝置"); });
+  }
+  // 之前登入過：開網頁時就在背景連線，讓收藏保持同步
+  try {
+    if (enabled && localStorage.getItem("arsenal-cloud-on") === "1") {
+      (window.requestIdleCallback || function (f) { setTimeout(f, 1500); })(function () { load().catch(function () {}); });
+    }
+  } catch (e) {}
 
   // ----- 帳號 -----
   function nickKey() { return "arsenal-nick-" + (user ? user.uid : ""); }
@@ -226,7 +267,11 @@
   function comments(gun) {
     if (stopComments) { stopComments(); stopComments = null; }
     const sec = el("section", "gun-talk");
-    sec.appendChild(el("h2", "", "討論區"));
+    const head = el("div", "talk-title");
+    head.appendChild(el("h2", "", "討論區"));
+    const tally = el("span", "talk-tally", "COMMENTS");
+    head.appendChild(tally);
+    sec.appendChild(head);
     const body = el("div", "talk-body");
     sec.appendChild(body);
     const list = el("ul", "talk-list");
@@ -260,9 +305,10 @@
     let docs = [];
     function paint() {
       list.replaceChildren();
+      tally.textContent = "COMMENTS · " + String(docs.length).padStart(2, "0") + (docs.length >= 30 ? "+" : "");
       if (!docs.length) list.appendChild(el("li", "cloud-empty", "還沒有留言，來當第一個吧。"));
       docs.forEach(function (d) {
-        const c = d.data();
+        const c = d.data({ serverTimestamps: "estimate" });
         const li = el("li");
         const head = el("div", "talk-head");
         head.appendChild(el("b", "", c.name));
@@ -281,7 +327,7 @@
     load().then(function () {
       // 即時更新：別人留言時，畫面會自己長出新留言
       const stop = db.collection("guns").doc(gun.id).collection("comments").orderBy("at", "desc").limit(30)
-        .onSnapshot(function (q) { docs = q.docs; paint(); }, function () { list.replaceChildren(el("li", "cloud-empty", "讀取失敗，請稍後再試。")); });
+        .onSnapshot({ includeMetadataChanges: true }, function (q) { docs = q.docs; paint(); }, function () { list.replaceChildren(el("li", "cloud-empty", "讀取失敗，請稍後再試。")); });
       stopComments = stop;
       // 登入狀態改變時：登入就顯示留言表單，登出就拿掉
       watch(list, function () { if (user && !form.isConnected) body.insertBefore(form, acc); if (!user && form.isConnected) form.remove(); paint(); });
@@ -293,5 +339,5 @@
     return sec;
   }
 
-  window.Cloud = { enabled: enabled, board: board, resultBox: resultBox, comments: comments, accountBar: accountBar };
+  window.Cloud = { enabled: enabled, saveFavs: saveFavs, board: board, resultBox: resultBox, comments: comments, accountBar: accountBar };
 })();
