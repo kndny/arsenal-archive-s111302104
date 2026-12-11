@@ -520,7 +520,7 @@ function createDefense(ctx) {
         loadoutBody.appendChild(r);
       });
     }
-    if (!ids.length) { loadoutBody.appendChild(el("p", "range-note", "還沒有配件。每清掉一波，就能從三個配件裡挑一個。")); return; }
+    if (!ids.length) { loadoutBody.appendChild(el("p", "range-note", "還沒有配件。")); return; }
     ids.forEach(function (id) {
       const p = defPartById[id];
       const r = el("div", "def-part-row");

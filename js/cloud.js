@@ -163,7 +163,7 @@
       if (compact) {
         // 已登入：這裡只顯示用什麼名字，改暱稱、登出都在右上角
         const p = el("p", "cloud-note");
-        p.append("目前以「"); p.appendChild(el("b", "", nick())); p.append("」的身分登入，可以從右上角更改暱稱。");
+        p.append("以「"); p.appendChild(el("b", "", nick())); p.append("」登入");
         bar.appendChild(p);
         return;
       }
@@ -198,7 +198,7 @@
   }
   function paintList(list, game, rows) {
     list.replaceChildren();
-    if (!rows.length) { list.appendChild(el("li", "cloud-empty", "還沒有人上榜，成為第一個吧！")); return; }
+    if (!rows.length) { list.appendChild(el("li", "cloud-empty", "還沒有人上榜。")); return; }
     rows.forEach(function (e, i) {
       const li = el("li", user && e.uid === user.uid ? "me" : "");
       li.appendChild(el("b", "cloud-rank", String(i + 1).padStart(2, "0")));
@@ -214,7 +214,7 @@
     opts = opts || {};
     const box = el("section", "cloud-board");
     box.appendChild(el("h2", "", "線上排行榜"));
-    box.appendChild(el("p", "cloud-note", "依槍種分開排名，每個人在每個榜只留最高的一筆。"));
+    box.appendChild(el("p", "cloud-note", "依槍種分開排名。"));
     let game = opts.game || "range", type = opts.type || "ar";
     const gRow = el("div", "map-chips"), tRow = el("div", "map-chips");
     const list = el("ol", "cloud-list");
@@ -242,7 +242,7 @@
     }
     paintChips();
     box.appendChild(gRow); box.appendChild(tRow); box.appendChild(list);
-    if (enabled) box.appendChild(accountBar("登入後，挑戰結束會自動上傳成績。", true));
+    if (enabled) box.appendChild(accountBar("登入後自動上傳成績。", true));
     refresh();
     if (enabled) watch(list, function () { if (loading && list.isConnected && list.querySelector("li:not(.cloud-empty)")) refresh(); });
     return box;
@@ -263,7 +263,7 @@
     }
     function upload() {
       if (sent || !user) return;
-      if (!data.score && !data.wave) { msg.textContent = "這局沒有得分，不上傳。"; show(); return; }
+      if (!data.score && !data.wave) { msg.textContent = "沒有得分，不上傳。"; show(); return; }
       sent = true;
       msg.textContent = "上傳中…";
       const rank = rankOf(game, data);
@@ -275,17 +275,17 @@
           return true;
         });
       }).then(function (better) {
-        msg.textContent = better ? "已上傳到線上排行榜！" : "已登入，但沒有超過你在這個榜的最佳成績。";
+        msg.textContent = better ? "已上傳！" : "未超過你的最佳成績。";
         show();
       }).catch(function () { sent = false; msg.textContent = "上傳失敗，請稍後再試。"; });
     }
-    const acc = accountBar("登入後就能把這局成績上傳到線上排行榜。", true);
+    const acc = accountBar("登入後上傳成績。", true);
     box.appendChild(acc);
     load().then(function () {
       show();
       // 已登入就自動上傳；結算卡片空間有限，登入後把登入列收起來
       watch(box, function () { acc.hidden = !!user; if (user) upload(); else if (!sent) msg.textContent = ""; });
-    }).catch(function () { msg.textContent = "連不上雲端，成績只存在這台電腦。"; });
+    }).catch(function () { msg.textContent = "連不上雲端。"; });
     return box;
   }
 
@@ -299,6 +299,7 @@
   }
   function comments(gun) {
     if (stopComments) { stopComments(); stopComments = null; }
+    let myStop = null, gone = false;     // 這個討論區自己的即時監聽
     const sec = el("section", "gun-talk");
     const head = el("div", "talk-title");
     head.appendChild(el("h2", "", "討論區"));
@@ -343,7 +344,7 @@
     function paint() {
       list.replaceChildren();
       tally.textContent = "COMMENTS · " + String(docs.length).padStart(2, "0") + (docs.length >= 30 ? "+" : "");
-      if (!docs.length) list.appendChild(el("li", "cloud-empty", "還沒有留言，來當第一個吧。"));
+      if (!docs.length) list.appendChild(el("li", "cloud-empty", "還沒有留言。"));
       docs.forEach(function (d) {
         const c = d.data({ serverTimestamps: "estimate" });
         const li = el("li");
@@ -362,16 +363,19 @@
       });
     }
     load().then(function () {
+      if (gone) return;
       // 即時更新：別人留言時，畫面會自己長出新留言
       const stop = db.collection("guns").doc(gun.id).collection("comments").orderBy("at", "desc").limit(30)
         .onSnapshot({ includeMetadataChanges: true }, function (q) { docs = q.docs; paint(); }, function () { list.replaceChildren(el("li", "cloud-empty", "讀取失敗，請稍後再試。")); });
       stopComments = stop;
+      myStop = stop;
       // 登入狀態改變時：登入就顯示留言表單，登出就拿掉
       watch(list, function () { if (user && !form.isConnected) body.insertBefore(form, acc); if (!user && form.isConnected) form.remove(); paint(); });
     }).catch(function () { list.replaceChildren(el("li", "cloud-empty", "連不上雲端，請稍後再試。")); });
 
     window.addEventListener("hashchange", function off() {
-      if (!sec.isConnected) { if (stopComments) { stopComments(); stopComments = null; } window.removeEventListener("hashchange", off); }
+      // 只關掉「這一個」討論區的監聽，不能動到新頁面剛建立的那一個
+      if (!sec.isConnected) { gone = true; if (myStop) { myStop(); if (stopComments === myStop) stopComments = null; myStop = null; } window.removeEventListener("hashchange", off); }
     });
     return sec;
   }
@@ -456,7 +460,7 @@
     if (stopMine) { stopMine(); stopMine = null; }
     box.replaceChildren();
     if (!enabled) { box.appendChild(el("p", "cloud-note", "雲端功能尚未連線。")); return; }
-    const acc = accountBar("登入 Google 帳號後，可以在這裡看到自己的留言紀錄。");
+    const acc = accountBar("登入後可查看留言紀錄。");
     const sec = el("section", "mine");
     const head = el("div", "mine-head");
     head.appendChild(el("h2", "", "我的留言紀錄"));
@@ -482,9 +486,7 @@
           tally.textContent = String(q.docs.length).padStart(2, "0") + (q.docs.length >= 50 ? "+" : "") + " 則";
           if (!q.docs.length) {
             const li = el("li", "cloud-empty");
-            li.append("還沒有留言。到任何一把槍的檔案頁最下面就能留言，");
-            const a = el("a", "", "去圖鑑逛逛"); a.href = "#/catalog";
-            li.appendChild(a); li.append("。");
+            li.append("還沒有留言。");
             list.appendChild(li);
             return;
           }

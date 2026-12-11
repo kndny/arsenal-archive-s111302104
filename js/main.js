@@ -1693,7 +1693,7 @@ function renderCalibers(focusId) {
 function renderFavorites() {
   updateStatusBar("favorites", ["favorites"]);
   const cloudBox = document.getElementById("fav-cloud");
-  if (cloudBox && !cloudBox.firstChild && window.Cloud) cloudBox.appendChild(Cloud.accountBar("登入 Google 帳號，收藏就會存到雲端，換手機或電腦也看得到。", true));
+  if (cloudBox && !cloudBox.firstChild && window.Cloud) cloudBox.appendChild(Cloud.accountBar("登入後收藏會同步到各裝置。", true));
   const box = document.getElementById("fav-list");
   box.replaceChildren();
   if (!favs.length) {
