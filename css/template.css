@@ -1728,7 +1728,7 @@ td:first-child { padding-left: 0.75rem; }
 /* 圓點子彈：手機用兩個下拉選單挑子彈，電腦用按鈕 */
 .lab-pick { display: none; }
 @media (max-width: 640px) {
-  .bullet-lab .lab-chips { display: none; }
+  .bullet-lab:not(.show-lab) .lab-chips { display: none; }
   .lab-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin: 0.5rem 0 1rem; }
   .lab-pick-item { display: grid; gap: 0.25rem; font-weight: 700; }
   .lab-pick-item select { width: 100%; min-width: 0; padding: 0.5rem; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; }
@@ -1792,7 +1792,7 @@ td:first-child { padding-left: 0.75rem; }
 }
 
 /* ---- 口徑頁的圓點子彈：改用「子彈 A／子彈 B」兩個下拉選單，取代三排按鈕 ---- */
-.bullet-lab .lab-chips { display: none; }
+.bullet-lab:not(.show-lab) .lab-chips { display: none; }
 .lab-pick { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; margin: 0.25rem 0 1rem; }
 .lab-pick-item { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; }
 .lab-pick-item select { min-height: 44px; min-width: 14rem; padding: 0.4rem 0.6rem; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); font: inherit; font-weight: 400; }
@@ -1845,7 +1845,7 @@ td:first-child { padding-left: 0.75rem; }
   .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 0.75rem; }
   .filters label, .filters select, .filters input { width: 100%; }
   .filters .btn { align-self: end; }
-  .table-wrap { display: none; }
+  #view-table .table-wrap { display: none; }
   .table-cards { display: grid; gap: 0.6rem; margin: 0 0 1.5rem; padding: 0; list-style: none; }
   .t-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.15rem 0.75rem; padding: 0.75rem 0.9rem; border: 2px solid var(--ink); background: var(--tint); }
   .t-name { font-family: var(--font-title); font-size: var(--fs-sub); font-weight: 700; }
@@ -1860,7 +1860,7 @@ td:first-child { padding-left: 0.75rem; }
   .bn-icon svg { height: 100%; width: auto; max-width: 44px; }
   .bottom-nav > [aria-current="page"] { background: var(--ink); color: var(--paper); }
   .bottom-nav > [aria-current="page"]::after { content: ""; position: absolute; top: 0; left: 30%; right: 30%; height: 4px; background: var(--signal); }
-  .bottom-nav > button .bn-fav { position: absolute; top: 0.2rem; right: 0; margin: 0; }
+  .bottom-nav > button .bn-fav { position: absolute; top: 0.2rem; right: 0.4rem; margin: 0; }
   .bn-icon[data-icon="more"] svg { max-width: 28px; }
   .bn-sheet { position: absolute; right: 0.5rem; bottom: calc(100% + 0.5rem); min-width: 12rem; margin: 0; padding: 0.35rem; list-style: none; background: var(--paper); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
   .bn-sheet[hidden] { display: none; }
@@ -2013,3 +2013,44 @@ td:first-child { padding-left: 0.75rem; }
   .acct-menu { position: fixed; left: 0.75rem; right: 0.75rem; top: 4.25rem; width: auto; }
 }
 .cloud-nick > span { white-space: nowrap; }
+
+/* ===== 12/12 依使用測試修正：頁首排成一行、搜尋下拉加寬 ===== */
+/* 搜尋結果：至少 22rem 寬，槍名不換行；國家、年份太長就用 … */
+#search-results { right: auto; width: max-content; min-width: max(100%, 22rem); max-width: min(30rem, calc(100vw - 2rem)); }
+#search-results a { align-items: baseline; white-space: nowrap; }
+#search-results a > span { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* 設定選單（動態、音效、深色） */
+.hdr-set { position: relative; flex: none; }
+.hdr-set-btn { min-height: 40px; padding: 0.25rem 0.75rem; border: 2px solid var(--ink); background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.hdr-set-btn::after { content: " ▾"; }
+.hdr-set-btn:hover, .hdr-set-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); }
+.hdr-set-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.hdr-set-menu { position: absolute; right: 0; top: calc(100% + 0.5rem); z-index: 80; display: grid; gap: 0.5rem; min-width: 9rem; padding: 0.75rem; background: var(--paper); border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.hdr-set-menu[hidden] { display: none; }
+.hdr-set-menu .theme-toggle { display: block; width: 100%; margin: 0; text-align: left; white-space: nowrap; }
+
+/* 電腦版：標誌、搜尋、導覽、設定、帳號排在同一行 */
+@media (min-width: 901px) {
+  .site-header { flex-wrap: nowrap; column-gap: 1rem; }
+  .site-header .brand { flex: none; }
+  .site-header .site-search { flex: 1 1 14rem; min-width: 9rem; max-width: 20rem; }
+  .site-header nav { flex: none; gap: 0.1rem; }
+  .site-header nav a { padding: 0.35rem 0.45rem; gap: 0.25rem; }
+  .site-header nav a::before { display: none; }
+  .site-header nav a::after { display: none; }
+}
+/* 平板：第一行 標誌｜搜尋｜設定｜帳號，第二行導覽 */
+@media (min-width: 721px) and (max-width: 900px) {
+  .site-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; column-gap: 0.75rem; row-gap: 0.5rem; }
+  .site-header .site-search { grid-column: auto; order: 0; max-width: none; min-width: 0; }
+  .site-header nav { grid-row: 2; grid-column: 1 / -1; order: 0; }
+  .site-header .motion-toggle, .site-header .sound-toggle, .site-header .theme-toggle { display: block; }
+}
+/* 手機：標誌｜搜尋｜帳號；搜尋框自己縮，不會壓到「登入」；下拉改成和頁首同寬 */
+@media (max-width: 720px) {
+  .hdr-set { display: none; }
+  .site-header { position: relative; grid-template-columns: auto minmax(0, 1fr) auto; }
+  .site-header .site-search { position: static; min-width: 0; max-width: none; width: 100%; }
+  #search-results { left: 0.75rem; right: 0.75rem; top: calc(100% - 0.25rem); width: auto; min-width: 0; max-width: none; }
+}

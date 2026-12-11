@@ -226,4 +226,28 @@
       wake();
     }
   })();
+
+  /* ---- 電腦版頁首：動態、音效、深色三個開關收進「設定」選單，頁首才排得進一行 ---- */
+  (function headerSettings() {
+    const theme = document.getElementById("theme-toggle");
+    if (!theme) return;
+    const wrap = document.createElement("div"); wrap.className = "hdr-set";
+    const btn = document.createElement("button"); btn.type = "button"; btn.className = "hdr-set-btn";
+    btn.textContent = "設定"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "hdr-set-menu");
+    const menu = document.createElement("div"); menu.className = "hdr-set-menu"; menu.id = "hdr-set-menu"; menu.hidden = true;
+    theme.parentNode.insertBefore(wrap, theme);
+    ["motion-toggle", "sound-toggle", "theme-toggle"].forEach(function (id) {
+      const t = document.getElementById(id);
+      if (t) menu.appendChild(t);
+    });
+    wrap.append(btn, menu);
+    function close() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    btn.addEventListener("click", function () {
+      const open = menu.hidden;
+      menu.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    });
+    document.addEventListener("pointerdown", function (e) { if (!wrap.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { close(); btn.focus(); } });
+    window.addEventListener("hashchange", close);
+  })();
 })();

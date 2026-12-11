@@ -893,12 +893,6 @@ function renderMap() {
     const title = el("h3", "", spot.name);
     title.appendChild(el("span", "count", list.length + " 把"));
     panel.appendChild(title);
-    if (zoomed) {
-      const back = el("button", "map-chip map-back", "縮回全圖");
-      back.type = "button";
-      back.addEventListener("click", zoomOut);
-      panel.appendChild(back);
-    }
     if (year !== null) panel.appendChild(el("p", "map-year-note", year + " 年在役的槍"));
     if (list.length === 0) {
       panel.appendChild(el("p", "", "這個年份沒有在役的槍。"));
@@ -1103,7 +1097,8 @@ function renderMap() {
 function renderFacts() {
   const box = document.getElementById("facts");
   const years = guns.map(function (g) { return g.year; });
-  const countries = new Set(guns.map(function (g) { return g.country; }));
+  // 和地圖的算法一致：蘇聯併入俄羅斯、捷克斯洛伐克併入捷克……所以用地圖上的點來數
+  const countries = { size: mapSpots.filter(function (sp) { return guns.some(function (g) { return sp.countries.indexOf(g.country) >= 0; }); }).length };
   [
     [String(guns.length), "收錄槍枝（把）"],
     [String(countries.size), "來自國家（個）"],
@@ -1252,7 +1247,10 @@ function toast(text) {
   if (!t) { t = el("div"); t.id = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
   t.textContent = text; t.classList.add("on");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(function () { t.classList.remove("on"); }, 1800);
+  toastTimer = setTimeout(function () {
+    t.classList.remove("on");
+    toastTimer = setTimeout(function () { t.textContent = ""; }, 300);   // 收起後清掉文字，不殘留
+  }, 1800);
 }
 
 // 把頁面上所有收藏、比較相關的按鈕與數字更新成目前的狀態
@@ -1284,6 +1282,9 @@ function refreshMarks() {
   // 手機底部分頁列：收藏數量顯示在「更多」與「我的收藏」上
   document.querySelectorAll(".bn-fav").forEach(function (b) { b.textContent = String(favs.length); b.hidden = favs.length === 0; });
   document.body.classList.toggle("has-tray", !tray.hidden);
+  // 比較、收藏頁的狀態列數字（例如「02 SELECTED」）跟著更新
+  const hp = location.hash.replace(/^#\/?/, "").split("/");
+  if ((hp[0] === "compare" || hp[0] === "favorites") && typeof updateStatusBar === "function") updateStatusBar(hp[0], hp);
   const chips = document.getElementById("compare-chips");
   chips.replaceChildren();
   cmp.forEach(function (id) {
@@ -1297,7 +1298,7 @@ function refreshMarks() {
   });
   const go = document.getElementById("compare-go");
   go.classList.toggle("disabled", cmp.length < 2);
-  go.textContent = cmp.length < 2 ? "再選一把" : "開始比較（" + cmp.length + "）";
+  go.textContent = cmp.length < 2 ? "再選一把 ▸" : "開始比較（" + cmp.length + "）";
 }
 function favToggle(id) {
   favs = favHas(id) ? favs.filter(function (x) { return x !== id; }) : favs.concat(id);
@@ -1343,7 +1344,10 @@ function cmpButton(gun) {
   return b;
 }
 document.getElementById("compare-clear").addEventListener("click", function () { cmp = []; writeList("arsenal-compare", cmp); refreshMarks(); if (location.hash.indexOf("#/compare") === 0) renderCompare(); });
-document.getElementById("compare-go").addEventListener("click", function (e) { if (cmp.length < 2) { e.preventDefault(); toast("再選一把槍就能比較了"); } });
+document.getElementById("compare-go").addEventListener("click", function (e) {
+  // 只選了一把：直接帶去篩選比較表，勾第二把就能比較
+  if (cmp.length < 2) { e.preventDefault(); location.hash = "#/table"; setTimeout(function () { toast("勾選第二把槍，就能開始比較"); }, 350); }
+});
 
 
 /* ---------- 口徑對照：同一個比例尺的像素子彈 ---------- */
@@ -2555,9 +2559,28 @@ function route() {
 
   // 圖鑑頁可以直接跳到某個槍種，其他情況回到頁面最上方
   const target = name === "catalog" && parts[1] ? document.getElementById("type-" + parts[1]) : null;
+  // 按「返回／下一頁」回到看過的頁面：還原當時捲到的位置；新開的頁面才回到最上方
+  const st = history.state;
   if (target) target.scrollIntoView({ behavior: "smooth" });
+  else if (st && typeof st.y === "number" && st.hash === location.hash) {
+    const y = st.y;
+    window.scrollTo({ top: y, behavior: "instant" });
+    requestAnimationFrame(function () { setTimeout(function () { window.scrollTo({ top: y, behavior: "instant" }); }, 60); });
+  }
   else window.scrollTo({ top: 0, behavior: "instant" });
 }
+// 隨時把目前捲到的位置記在這一頁的瀏覽紀錄裡（返回時用）
+(function rememberScroll() {
+  let t = null;
+  window.addEventListener("scroll", function () {
+    clearTimeout(t);
+    const h = location.hash;
+    t = setTimeout(function () {
+      if (location.hash !== h) return;     // 已經換頁了，不要把舊頁的位置寫到新頁
+      try { history.replaceState({ y: window.scrollY, hash: h }, ""); } catch (e) {}
+    }, 120);
+  }, { passive: true });
+})();
 
 
 // 首頁主視覺：大型像素槍，以及自動計算的收錄數量（之後新增槍會自動更新）
@@ -4488,8 +4511,8 @@ function setupBottomNav() {
       const t = document.getElementById(b.dataset.proxy);
       b.hidden = !t;
       if (!t) return;
-      if (b.dataset.proxy === "theme-toggle") b.textContent = t.textContent.trim();
-      else b.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "true" : "false");
+      b.textContent = t.textContent.trim().replace(/\s+/, "：");      // 例如「動態：開」，不只靠顏色分辨
+      if (b.dataset.proxy !== "theme-toggle") b.setAttribute("aria-pressed", t.getAttribute("aria-pressed") === "true" ? "true" : "false");
     });
   }
   proxies.forEach(function (b) {
