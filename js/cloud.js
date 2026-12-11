@@ -15,7 +15,7 @@
   const cfg = window.FIREBASE_CONFIG || {};
   const enabled = !!(cfg.apiKey && cfg.projectId);
 
-  let loading = null, auth = null, db = null, user = null;
+  let loading = null, auth = null, db = null, user = null, ready = false;
   const watchers = [];          // 登入狀態改變時要重畫的區塊
 
   function el(tag, cls, text) {
@@ -46,6 +46,7 @@
           let first = true;
           auth.onAuthStateChanged(function (u) {
             user = u;
+            ready = true;
             syncFavs();
             if (first) { first = false; ok(); }
             notify();
@@ -60,6 +61,9 @@
       if (!watchers[i].node.isConnected) watchers.splice(i, 1);
       else watchers[i].paint();
     }
+  }
+  function notifyExcept(node) {
+    watchers.forEach(function (w) { if (w.node !== node && w.node.isConnected) w.paint(); });
   }
   function watch(node, paint) { watchers.push({ node: node, paint: paint }); paint(); }
 
@@ -76,6 +80,15 @@
     stopFavs = ref.onSnapshot(function (d) {
       if (d.metadata && d.metadata.hasPendingWrites) return;
       const cloud = (d.exists && d.data().favs) || [];
+      // 暱稱也跟著帳號走：雲端有就用雲端的；雲端沒有、這台有改過，就把這台的存上去
+      const cloudNick = (d.exists && d.data().nick) || "";
+      let localNick = "";
+      try { localNick = localStorage.getItem(nickKey()) || ""; } catch (e) {}
+      if (cloudNick && cloudNick !== localNick) {
+        try { localStorage.setItem(nickKey(), cloudNick); } catch (e) {}
+        repaintNick();
+        watchers.forEach(function (w) { if (w.nickOnly && w.node.isConnected) w.paint(); });
+      } else if (!cloudNick && localNick) saveNick(localNick);
       if (!synced) {
         // 這台裝置第一次登入：把這台的收藏和雲端的合併
         const local = window.getFavs();
@@ -90,6 +103,17 @@
         window.applyCloudFavs(cloud);
       }
     }, function () {});
+  }
+  function saveNick(v) {
+    if (!user || !db) return;
+    db.collection("users").doc(user.uid).set({ nick: v ? v.slice(0, 12) : firebase.firestore.FieldValue.delete() }, { merge: true })
+      .catch(function () { toast("暱稱同步失敗"); });
+  }
+  // 只更新暱稱欄位，不整個重畫（避免打字打到一半被蓋掉）
+  function repaintNick() {
+    document.querySelectorAll(".cloud-nick input").forEach(function (inp) {
+      if (document.activeElement !== inp) inp.value = nick();
+    });
   }
   function saveFavs(list) {
     if (!user || !db) return;
@@ -123,7 +147,7 @@
   function signOut() { if (auth) auth.signOut(); }
   function toast(msg) { if (typeof window.toast === "function") window.toast(msg); }
   // 登入列：沒登入時是「用 Google 登入」，登入後可以改暱稱、登出
-  function accountBar(why) {
+  function accountBar(why, compact) {
     const bar = el("div", "cloud-account");
     if (!enabled) { bar.appendChild(el("p", "cloud-note", "雲端功能尚未連線（需要填寫 Firebase 設定）。")); return bar; }
     watch(bar, function () {
@@ -136,6 +160,13 @@
         bar.appendChild(b);
         return;
       }
+      if (compact) {
+        // 已登入：這裡只顯示用什麼名字，改暱稱、登出都在右上角
+        const p = el("p", "cloud-note");
+        p.append("目前以「"); p.appendChild(el("b", "", nick())); p.append("」的身分登入，可以從右上角更改暱稱。");
+        bar.appendChild(p);
+        return;
+      }
       const lab = el("label", "cloud-nick");
       lab.appendChild(el("span", "", "暱稱"));
       const inp = el("input"); inp.maxLength = 12; inp.value = nick(); inp.autocomplete = "nickname";
@@ -143,7 +174,9 @@
         const v = inp.value.trim().slice(0, 12);
         try { if (v) localStorage.setItem(nickKey(), v); else localStorage.removeItem(nickKey()); } catch (e) {}
         inp.value = nick();
-        toast("暱稱已更新，下次上傳成績或留言時使用");
+        saveNick(v);      // 存到雲端，手機和電腦用同一個暱稱
+        toast("暱稱已更新，之後的留言和成績會用新暱稱");
+        notifyExcept(bar);
       });
       lab.appendChild(inp);
       bar.appendChild(lab);
@@ -209,7 +242,7 @@
     }
     paintChips();
     box.appendChild(gRow); box.appendChild(tRow); box.appendChild(list);
-    if (enabled) box.appendChild(accountBar("登入後，挑戰結束會自動上傳成績。"));
+    if (enabled) box.appendChild(accountBar("登入後，挑戰結束會自動上傳成績。", true));
     refresh();
     if (enabled) watch(list, function () { if (loading && list.isConnected && list.querySelector("li:not(.cloud-empty)")) refresh(); });
     return box;
@@ -246,7 +279,7 @@
         show();
       }).catch(function () { sent = false; msg.textContent = "上傳失敗，請稍後再試。"; });
     }
-    const acc = accountBar("登入後就能把這局成績上傳到線上排行榜。");
+    const acc = accountBar("登入後就能把這局成績上傳到線上排行榜。", true);
     box.appendChild(acc);
     load().then(function () {
       show();
@@ -290,14 +323,18 @@
       const text = ta.value.trim();
       if (!text || !user) return;
       send.disabled = true;
-      db.collection("guns").doc(gun.id).collection("comments").add({
-        uid: user.uid, name: nick(), text: text.slice(0, 200), at: firebase.firestore.FieldValue.serverTimestamp()
-      }).then(function () { ta.value = ""; count.textContent = "0 / 200"; })
+      // 同時寫兩份：一份在這把槍的討論區，一份在自己的「留言紀錄」
+      const ref = db.collection("guns").doc(gun.id).collection("comments").doc();
+      const now = firebase.firestore.FieldValue.serverTimestamp();
+      const batch = db.batch();
+      batch.set(ref, { uid: user.uid, name: nick(), text: text.slice(0, 200), at: now });
+      batch.set(db.collection("users").doc(user.uid).collection("comments").doc(ref.id), { gunId: gun.id, gunName: gun.name, text: text.slice(0, 200), at: now });
+      batch.commit().then(function () { ta.value = ""; count.textContent = "0 / 200"; })
         .catch(function () { toast("留言失敗，請稍後再試"); })
         .then(function () { send.disabled = false; });
     });
 
-    const acc = accountBar("登入後就能留言。");
+    const acc = accountBar("登入後就能留言。", true);
     body.appendChild(list);
     body.appendChild(acc);
     list.appendChild(el("li", "cloud-empty", "讀取中…"));
@@ -316,7 +353,7 @@
         if (user && c.uid === user.uid) {
           const del = el("button", "chip-x", "×"); del.type = "button";
           del.setAttribute("aria-label", "刪除這則留言");
-          del.addEventListener("click", function () { d.ref.delete().catch(function () { toast("刪除失敗"); }); });
+          del.addEventListener("click", function () { removeComment(gun.id, d.id); });
           head.appendChild(del);
         }
         li.appendChild(head);
@@ -339,5 +376,145 @@
     return sec;
   }
 
-  window.Cloud = { enabled: enabled, saveFavs: saveFavs, board: board, resultBox: resultBox, comments: comments, accountBar: accountBar };
+  function removeComment(gunId, id) {
+    if (!user) return;
+    const batch = db.batch();
+    batch.delete(db.collection("guns").doc(gunId).collection("comments").doc(id));
+    batch.delete(db.collection("users").doc(user.uid).collection("comments").doc(id));
+    return batch.commit().catch(function () { toast("刪除失敗"); });
+  }
+
+  // ----- 右上角的帳號按鈕 -----
+  function avatar(cls) {
+    const a = el("span", "acct-avatar" + (cls ? " " + cls : ""));
+    if (user && user.photoURL) {
+      const img = el("img"); img.src = user.photoURL; img.alt = ""; img.referrerPolicy = "no-referrer";
+      img.onerror = function () { img.remove(); a.textContent = nick().slice(0, 1); };
+      a.appendChild(img);
+    } else a.textContent = user ? nick().slice(0, 1) : "?";
+    return a;
+  }
+  function setupHeader() {
+    const header = document.querySelector(".site-header");
+    if (!header || !enabled) return;
+    const wrap = el("div", "acct");
+    const btn = el("button", "acct-btn"); btn.type = "button"; btn.id = "acct-btn";
+    btn.setAttribute("aria-haspopup", "true"); btn.setAttribute("aria-expanded", "false");
+    const menu = el("div", "acct-menu"); menu.id = "acct-menu"; menu.hidden = true;
+    wrap.appendChild(btn); wrap.appendChild(menu);
+    header.appendChild(wrap);
+
+    function close() { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); }
+    function paintBtn() {
+      btn.replaceChildren();
+      let was = false;
+      try { was = localStorage.getItem("arsenal-cloud-on") === "1"; } catch (e) {}
+      if (!ready && was) { btn.appendChild(avatar("wait")); btn.setAttribute("aria-label", "帳號：連線中"); btn.classList.remove("in"); return; }
+      if (!user) { btn.appendChild(el("span", "acct-login", "登入")); btn.setAttribute("aria-label", "用 Google 登入"); btn.classList.remove("in"); return; }
+      btn.classList.add("in");
+      btn.appendChild(avatar());
+      btn.appendChild(el("span", "acct-name", nick()));
+      btn.setAttribute("aria-label", "帳號：" + nick() + "（已登入）");
+    }
+    function paintMenu() {
+      menu.replaceChildren();
+      if (!user) return;
+      const top = el("div", "acct-top");
+      top.appendChild(avatar("big"));
+      const who = el("div");
+      who.appendChild(el("b", "", nick()));
+      if (user.email) who.appendChild(el("span", "acct-mail", user.email));
+      top.appendChild(who);
+      menu.appendChild(top);
+      menu.appendChild(accountBar());
+      const links = el("ul", "acct-links");
+      [["#/account", "我的留言紀錄"], ["#/favorites", "我的收藏"]].forEach(function (l) {
+        const li = el("li"); const a = el("a", "", l[1]); a.href = l[0];
+        a.addEventListener("click", close);
+        li.appendChild(a); links.appendChild(li);
+      });
+      menu.appendChild(links);
+      // accountBar 自己有登出鍵，這裡把它移到最下面
+      const out = menu.querySelector(".cloud-account .map-chip");
+      if (out) { out.classList.add("acct-out"); menu.appendChild(out); out.addEventListener("click", close); }
+    }
+    btn.addEventListener("click", function () {
+      if (!user) { if (!ready && loading) return; signIn(); return; }
+      if (menu.hidden) { paintMenu(); menu.hidden = false; btn.setAttribute("aria-expanded", "true"); }
+      else close();
+    });
+    document.addEventListener("pointerdown", function (e) { if (!wrap.contains(e.target)) close(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) { close(); btn.focus(); } });
+    window.addEventListener("hashchange", close);
+    watch(btn, function () { paintBtn(); if (!user) close(); });
+    watchers[watchers.length - 1].nickOnly = true;
+  }
+
+  // ----- 我的帳號頁：留言紀錄 -----
+  let stopMine = null;
+  function accountPage(box) {
+    if (stopMine) { stopMine(); stopMine = null; }
+    box.replaceChildren();
+    if (!enabled) { box.appendChild(el("p", "cloud-note", "雲端功能尚未連線。")); return; }
+    const acc = accountBar("登入 Google 帳號後，可以在這裡看到自己的留言紀錄。");
+    const sec = el("section", "mine");
+    const head = el("div", "mine-head");
+    head.appendChild(el("h2", "", "我的留言紀錄"));
+    const tally = el("span", "mine-tally", "");
+    head.appendChild(tally);
+    sec.appendChild(head);
+    const list = el("ul", "mine-list");
+    sec.appendChild(list);
+    box.appendChild(acc);
+    box.appendChild(sec);
+    let lastUid = null;
+    watch(list, function () {
+      const uid = user ? user.uid : null;
+      sec.hidden = !uid;
+      if (uid === lastUid) return;
+      lastUid = uid;
+      if (stopMine) { stopMine(); stopMine = null; }
+      if (!uid) return;
+      list.replaceChildren(el("li", "cloud-empty", "讀取中…"));
+      stopMine = db.collection("users").doc(uid).collection("comments").orderBy("at", "desc").limit(50)
+        .onSnapshot({ includeMetadataChanges: true }, function (q) {
+          list.replaceChildren();
+          tally.textContent = String(q.docs.length).padStart(2, "0") + (q.docs.length >= 50 ? "+" : "") + " 則";
+          if (!q.docs.length) {
+            const li = el("li", "cloud-empty");
+            li.append("還沒有留言。到任何一把槍的檔案頁最下面就能留言，");
+            const a = el("a", "", "去圖鑑逛逛"); a.href = "#/catalog";
+            li.appendChild(a); li.append("。");
+            list.appendChild(li);
+            return;
+          }
+          q.docs.forEach(function (d) {
+            const c = d.data({ serverTimestamps: "estimate" });
+            const li = el("li");
+            const h = el("div", "mine-row");
+            const a = el("a", "mine-gun", c.gunName); a.href = "#/gun/" + c.gunId;
+            h.appendChild(a);
+            h.appendChild(el("span", "talk-time", timeText(c.at)));
+            const del = el("button", "chip-x", "×"); del.type = "button";
+            del.setAttribute("aria-label", "刪除這則留言");
+            del.addEventListener("click", function () { removeComment(c.gunId, d.id); });
+            h.appendChild(del);
+            li.appendChild(h);
+            li.appendChild(el("p", "", c.text));
+            const go = el("a", "mine-go", "到討論區看看 ▸"); go.href = "#/gun/" + c.gunId + "?talk";
+            go.addEventListener("click", function (e) {
+              e.preventDefault();
+              location.hash = "#/gun/" + c.gunId;
+              setTimeout(function () { const t = document.querySelector(".gun-talk"); if (t) t.scrollIntoView({ behavior: "smooth", block: "start" }); }, 300);
+            });
+            li.appendChild(go);
+            list.appendChild(li);
+          });
+        }, function () { list.replaceChildren(el("li", "cloud-empty", "讀取失敗，請稍後再試。")); });
+    });
+  }
+
+  setupHeader();
+
+  window.Cloud = { enabled: enabled, saveFavs: saveFavs, accountPage: accountPage, board: board, resultBox: resultBox, comments: comments, accountBar: accountBar };
 })();

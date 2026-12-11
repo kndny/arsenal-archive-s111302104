@@ -1693,7 +1693,7 @@ function renderCalibers(focusId) {
 function renderFavorites() {
   updateStatusBar("favorites", ["favorites"]);
   const cloudBox = document.getElementById("fav-cloud");
-  if (cloudBox && !cloudBox.firstChild && window.Cloud) cloudBox.appendChild(Cloud.accountBar("登入 Google 帳號，收藏就會存到雲端，換手機或電腦也看得到。"));
+  if (cloudBox && !cloudBox.firstChild && window.Cloud) cloudBox.appendChild(Cloud.accountBar("登入 Google 帳號，收藏就會存到雲端，換手機或電腦也看得到。", true));
   const box = document.getElementById("fav-list");
   box.replaceChildren();
   if (!favs.length) {
@@ -2461,9 +2461,10 @@ const views = {
   calibers: document.getElementById("view-calibers"),
   showcase: document.getElementById("view-showcase"),
   favorites: document.getElementById("view-favorites"),
-  compare: document.getElementById("view-compare")
+  compare: document.getElementById("view-compare"),
+  account: document.getElementById("view-account")
 };
-const pageTitles = { home: "", catalog: "槍種圖鑑｜", table: "篩選比較表｜", gun: "", type: "", games: "遊戲｜", range: "試射場｜", defense: "防線｜", calibers: "口徑對照｜", showcase: "3D 展示｜", favorites: "我的檔案夾｜", compare: "並排比較｜" };
+const pageTitles = { home: "", catalog: "槍種圖鑑｜", table: "篩選比較表｜", gun: "", type: "", games: "遊戲｜", range: "試射場｜", defense: "防線｜", calibers: "口徑對照｜", showcase: "3D 展示｜", favorites: "我的檔案夾｜", compare: "並排比較｜", account: "我的帳號｜" };
 
 // 換頁過場：整頁淡入，圖鑑卡片與詳細頁的區塊依序浮現（動畫本身在 CSS，減少動態時會自動關閉）
 function enterView(view) {
@@ -2481,7 +2482,7 @@ function updateStatusBar(name, parts) {
   const bar = document.getElementById("status-bar");
   if (!bar) return;
   const two = function (n) { return String(n).padStart(2, "0"); };
-  const sect = { home: "HOME", catalog: "CATALOG", table: "TABLE", games: "GAMES", calibers: "CALIBERS", showcase: "SHOWCASE", favorites: "FAVORITES", compare: "COMPARE", type: String(parts[1] || "").toUpperCase() };
+  const sect = { home: "HOME", catalog: "CATALOG", table: "TABLE", games: "GAMES", calibers: "CALIBERS", showcase: "SHOWCASE", favorites: "FAVORITES", compare: "COMPARE", account: "ACCOUNT", type: String(parts[1] || "").toUpperCase() };
   const right = {
     home: two(guns.length) + " FILES · " + two(gunTypes.length) + " TYPES",
     catalog: two(gunTypes.length) + " TYPES",
@@ -2491,6 +2492,7 @@ function updateStatusBar(name, parts) {
     showcase: "06 MODELS",
     favorites: two(favs.length) + " SAVED",
     compare: two(cmp.length) + " SELECTED",
+    account: "PROFILE",
     type: two(guns.filter(function (g) { return g.type === parts[1]; }).length) + " FILES"
   };
   if (!sect[name]) { bar.hidden = true; return; }
@@ -2520,6 +2522,7 @@ function route() {
   if (name === "showcase") renderShowcase(parts[1]);
   if (name === "favorites") renderFavorites();
   if (name === "compare") renderCompare();
+  if (name === "account" && window.Cloud) Cloud.accountPage(document.getElementById("account-box"));
   refreshMarks();
   if (name === "defense") renderRange("defense");
 
@@ -2532,7 +2535,7 @@ function route() {
   // 手機底部分頁列：口徑、3D 展示、收藏收在「更多」裡，在這些頁面時「更多」也標示為目前位置
   const more = document.getElementById("bn-more");
   if (more) {
-    if (["calibers", "showcase", "favorites"].indexOf(current) >= 0) more.setAttribute("aria-current", "page");
+    if (["calibers", "showcase", "favorites", "account"].indexOf(current) >= 0) more.setAttribute("aria-current", "page");
     else more.removeAttribute("aria-current");
     closeMoreSheet();
   }
